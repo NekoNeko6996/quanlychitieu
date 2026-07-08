@@ -1,0 +1,76 @@
+{
+    "currency": "VND",
+    "default_budget": 10000000,
+    "categories": [
+        {
+            "id": "eating",
+            "name": "Ăn uống",
+            "icon": "bi-egg-fried",
+            "color": "#ff6b6b",
+            "type": "expense"
+        },
+        {
+            "id": "transport",
+            "name": "Di chuyển",
+            "icon": "bi-car-front",
+            "color": "#4dadf7",
+            "type": "expense"
+        },
+        {
+            "id": "rent",
+            "name": "Nhà cửa",
+            "icon": "bi-house-door",
+            "color": "#51cf66",
+            "type": "expense"
+        },
+        {
+            "id": "entertainment",
+            "name": "Giải trí",
+            "icon": "bi-controller",
+            "color": "#cc5de8",
+            "type": "expense"
+        },
+        {
+            "id": "shopping",
+            "name": "Mua sắm",
+            "icon": "bi-bag",
+            "color": "#fcc419",
+            "type": "expense"
+        },
+        {
+            "id": "education",
+            "name": "Học tập",
+            "icon": "bi-book",
+            "color": "#339af0",
+            "type": "expense"
+        },
+        {
+            "id": "health",
+            "name": "Sức khỏe",
+            "icon": "bi-heart-pulse",
+            "color": "#20c997",
+            "type": "expense"
+        },
+        {
+            "id": "salary",
+            "name": "Tiền lương",
+            "icon": "bi-cash-coin",
+            "color": "#2b8a3e",
+            "type": "income"
+        },
+        {
+            "id": "bonus",
+            "name": "Thưởng \/ Phụ thu",
+            "icon": "bi-gift",
+            "color": "#f76707",
+            "type": "income"
+        },
+        {
+            "id": "other",
+            "name": "Khác",
+            "icon": "bi-three-dots",
+            "color": "#868e96",
+            "type": "expense"
+        }
+    ]
+}

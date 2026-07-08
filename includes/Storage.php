@@ -19,13 +19,11 @@ class Storage {
         }
     }
 
-    /**
-     * Khởi tạo cài đặt mặc định
-     */
     private function initDefaultSettings() {
         $defaultSettings = [
             'currency' => 'VND',
             'default_budget' => 10000000, // 10,000,000 VND
+            'password_hash' => password_hash('123456', PASSWORD_DEFAULT), // Mật khẩu mặc định là 123456
             'categories' => [
                 ['id' => 'eating', 'name' => 'Ăn uống', 'icon' => 'bi-egg-fried', 'color' => '#ff6b6b', 'type' => 'expense'],
                 ['id' => 'transport', 'name' => 'Di chuyển', 'icon' => 'bi-car-front', 'color' => '#4dadf7', 'type' => 'expense'],
@@ -53,11 +51,19 @@ class Storage {
             return [
                 'currency' => 'VND',
                 'default_budget' => 10000000,
+                'password_hash' => password_hash('123456', PASSWORD_DEFAULT),
                 'categories' => []
             ];
         }
         $content = @file_get_contents($this->settingsFile);
-        return json_decode($content, true) ?: [];
+        $settings = json_decode($content, true) ?: [];
+
+        // Khởi tạo mật khẩu mặc định nếu settings cũ chưa có
+        if (!isset($settings['password_hash'])) {
+            $settings['password_hash'] = password_hash('123456', PASSWORD_DEFAULT);
+            $this->saveSettings($settings);
+        }
+        return $settings;
     }
 
     /**
@@ -74,6 +80,21 @@ class Storage {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Cập nhật mật khẩu bảo mật mới
+     */
+    public function updatePassword($currentPassword, $newPassword) {
+        $settings = $this->getSettings();
+        $hash = isset($settings['password_hash']) ? $settings['password_hash'] : password_hash('123456', PASSWORD_DEFAULT);
+
+        if (!password_verify($currentPassword, $hash)) {
+            return false; // Mật khẩu cũ không chính xác
+        }
+
+        $settings['password_hash'] = password_hash($newPassword, PASSWORD_DEFAULT);
+        return $this->saveSettings($settings);
     }
 
     /**

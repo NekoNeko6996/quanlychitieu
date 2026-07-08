@@ -2,6 +2,9 @@
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/Storage.php';
 
+// Kiểm tra quyền đăng nhập
+checkAuth();
+
 // Khởi tạo Storage để tạo sẵn các tệp cài đặt mặc định nếu chưa có
 $storage = new Storage();
 ?>
@@ -79,15 +82,15 @@ $storage = new Storage();
                 </li>
             </ul>
 
-            <!-- Phần chân của Sidebar (Chuyển chế độ giao diện) -->
+            <!-- Phần chân của Sidebar (Chuyển chế độ giao diện & Đăng xuất) -->
             <div class="sidebar-footer">
-                <button id="themeToggleBtn" class="theme-switch-btn w-100" aria-label="Toggle light or dark theme">
+                <button id="themeToggleBtn" class="theme-switch-btn w-100 mb-2" aria-label="Toggle light or dark theme">
                     <i class="bi bi-moon-stars-fill"></i>
                     <span>Chế độ tối</span>
                 </button>
-                <div class="text-center text-muted" style="font-size: 11px;">
-                    FinanceFlow &copy; 2026
-                </div>
+                <a href="logout.php" class="btn btn-outline-danger w-100 rounded-3 py-2 fw-semibold" style="font-size: 13.5px;">
+                    <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                </a>
             </div>
         </aside>
 

@@ -48,3 +48,21 @@ function sendJsonResponse($status, $message, $data = null, $httpCode = 200) {
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+/**
+ * Kiểm tra quyền đăng nhập session
+ */
+function checkAuth($isApi = false) {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    if (!isset($_SESSION['authenticated']) || $_SESSION['authenticated'] !== true) {
+        if ($isApi) {
+            sendJsonResponse('error', 'Chưa đăng nhập. Vui lòng đăng nhập lại.', null, 401);
+        } else {
+            header('Location: login.php');
+            exit;
+        }
+    }
+}

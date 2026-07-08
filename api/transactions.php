@@ -5,6 +5,9 @@ ini_set('display_errors', 0);
 require_once dirname(__DIR__) . '/includes/Storage.php';
 require_once dirname(__DIR__) . '/includes/helpers.php';
 
+// Bảo vệ API endpoint
+checkAuth(true);
+
 $storage = new Storage();
 $method = $_SERVER['REQUEST_METHOD'];
 

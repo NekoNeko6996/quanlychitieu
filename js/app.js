@@ -113,6 +113,8 @@ async function fetchData() {
             fetch(`api/settings.php`).then(r => r.json())
         ]);
 
+        if (checkJsonAuth(transactionsRes) || checkJsonAuth(settingsRes)) return;
+
         if (transactionsRes.status === 'success' && settingsRes.status === 'success') {
             state.budget = parseFloat(transactionsRes.data.budget);
             state.transactions = transactionsRes.data.transactions;
@@ -439,6 +441,8 @@ function initEventHandlers() {
                     body: JSON.stringify(payload)
                 }).then(r => r.json());
 
+                if (checkJsonAuth(res)) return;
+
                 if (res.status === 'success') {
                     // Đóng modal
                     const modal = bootstrap.Modal.getInstance(transactionModalEl);
@@ -521,6 +525,51 @@ function initEventHandlers() {
             } catch (error) {
                 console.error(error);
                 showToast('Lỗi hệ thống khi lưu cấu hình!', 'danger');
+            }
+        });
+    }
+
+    // Form đổi mật khẩu bảo mật Settings
+    const changePasswordForm = document.getElementById('changePasswordForm');
+    if (changePasswordForm) {
+        changePasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const currentPassword = document.getElementById('settingsCurrentPassword').value;
+            const newPassword = document.getElementById('settingsNewPassword').value;
+            const confirmPassword = document.getElementById('settingsConfirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                showToast('Xác nhận mật khẩu mới không khớp!', 'danger');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showToast('Mật khẩu mới phải từ 6 ký tự trở lên!', 'danger');
+                return;
+            }
+
+            try {
+                const res = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'change_password',
+                        current_password: currentPassword,
+                        new_password: newPassword
+                    })
+                }).then(r => r.json());
+
+                if (checkJsonAuth(res)) return;
+
+                if (res.status === 'success') {
+                    showToast('Đã đổi mật khẩu thành công!', 'success');
+                    changePasswordForm.reset();
+                } else {
+                    showToast(res.message || 'Đổi mật khẩu thất bại!', 'danger');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('Lỗi hệ thống khi đổi mật khẩu!', 'danger');
             }
         });
     }
@@ -723,6 +772,17 @@ function resetTransactionForm() {
     document.getElementById('txOldMonth').value = '';
     document.getElementById('typeExpense').checked = true;
     filterModalCategories('expense');
+}
+
+/**
+ * Kiểm tra quyền đăng nhập qua JSON trả về của API
+ */
+function checkJsonAuth(res) {
+    if (res && res.status === 'error' && (res.message.includes('Chưa đăng nhập') || res.message.includes('đăng nhập lại'))) {
+        window.location.href = 'login.php';
+        return true;
+    }
+    return false;
 }
 
 /**
@@ -1523,6 +1583,8 @@ async function deleteTransaction(txId, month) {
             method: 'DELETE'
         }).then(r => r.json());
 
+        if (checkJsonAuth(res)) return;
+
         if (res.status === 'success') {
             showToast('Đã xóa giao dịch thành công!', 'success');
             fetchData();
@@ -1987,6 +2049,8 @@ async function deleteCategory(catId) {
             body: JSON.stringify({ categories: filtered })
         }).then(r => r.json());
 
+        if (checkJsonAuth(res)) return;
+
         if (res.status === 'success') {
             showToast('Đã xóa danh mục!', 'success');
             fetchData();
@@ -2009,6 +2073,7 @@ window.deleteCategory = deleteCategory;
 async function fetchYearlyData() {
     try {
         const res = await fetch(`api/yearly_analytics.php?year=${state.yearlySelectedYear}`).then(r => r.json());
+        if (checkJsonAuth(res)) return;
         if (res.status === 'success') {
             renderYearlyAnalytics(res.data.months, res.data.year);
         } else {

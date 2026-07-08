@@ -1,6 +1,7 @@
 {
     "currency": "VND",
     "default_budget": 10000000,
+    "password_hash": "$2y$10$50QbalzdRjzRyEVQgtW1Uu6xC8WL0hesAcyWIG.hKW486rpNOJpd2",
     "categories": [
         {
             "id": "eating",

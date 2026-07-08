@@ -35,7 +35,7 @@
                 </form>
             </div>
             
-            <div class="card border-0 rounded-4 shadow-sm p-4 text-center bg-light">
+            <div class="card border-0 rounded-4 shadow-sm p-4 text-center bg-light mb-4">
                 <h6 class="fw-bold text-dark mb-2">Sao lưu & Đóng dữ liệu</h6>
                 <p class="text-muted small">Tất cả dữ liệu được lưu dưới dạng file JSON tại máy chủ.</p>
                 <div class="d-flex flex-column gap-2 mt-3">
@@ -43,6 +43,30 @@
                         <i class="bi bi-download me-1"></i> Tải bản sao lưu JSON
                     </button>
                 </div>
+            </div>
+
+            <!-- Card Đổi mật khẩu bảo mật -->
+            <div class="card border-0 rounded-4 shadow-sm p-4 mb-4">
+                <h6 class="fw-bold text-gray-900 mb-3"><i class="bi bi-shield-lock me-2"></i>Bảo mật & Đổi mật khẩu</h6>
+                <form id="changePasswordForm">
+                    <!-- Mật khẩu hiện tại -->
+                    <div class="mb-3">
+                        <label for="settingsCurrentPassword" class="form-label fw-semibold">Mật khẩu hiện tại</label>
+                        <input type="password" class="form-control rounded-3 py-2 border-2 shadow-none" id="settingsCurrentPassword" required placeholder="Nhập mật khẩu hiện tại">
+                    </div>
+                    <!-- Mật khẩu mới -->
+                    <div class="mb-3">
+                        <label for="settingsNewPassword" class="form-label fw-semibold">Mật khẩu mới</label>
+                        <input type="password" class="form-control rounded-3 py-2 border-2 shadow-none" id="settingsNewPassword" required placeholder="Tối thiểu 6 ký tự">
+                    </div>
+                    <!-- Xác nhận mật khẩu mới -->
+                    <div class="mb-3">
+                        <label for="settingsConfirmPassword" class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
+                        <input type="password" class="form-control rounded-3 py-2 border-2 shadow-none" id="settingsConfirmPassword" required placeholder="Nhập lại mật khẩu mới">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-3 w-100 py-2 fw-semibold mt-2">Cập nhật mật khẩu</button>
+                </form>
             </div>
         </div>
 

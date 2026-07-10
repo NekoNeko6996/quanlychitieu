@@ -63,6 +63,16 @@
                         </div>
                     </div>
 
+                    <!-- Nguồn tiền -->
+                    <div class="mb-3">
+                        <label for="txPaymentSource" class="form-label fw-semibold">Nguồn tiền / Phương thức thanh toán</label>
+                        <select class="form-select rounded-3 py-2 border-2 shadow-none" id="txPaymentSource" name="payment_source" required>
+                            <option value="cash">Tiền mặt</option>
+                            <!-- Các tài khoản ngân hàng được render động bằng JS -->
+                        </select>
+                        <div class="invalid-feedback">Vui lòng chọn nguồn tiền.</div>
+                    </div>
+
                     <!-- Ghi chú thêm -->
                     <div class="mb-3">
                         <label for="txNotes" class="form-label fw-semibold">Ghi chú (Tùy chọn)</label>

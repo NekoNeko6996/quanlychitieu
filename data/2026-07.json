@@ -1,4 +1,38 @@
 {
     "budget": 10000000,
-    "transactions": []
+    "transactions": [
+        {
+            "type": "income",
+            "title": "Lương",
+            "amount": 3200000,
+            "category": "salary",
+            "date": "2026-07-10",
+            "notes": "",
+            "payment_source": "cash",
+            "id": "tx_6a51208a85421",
+            "created_at": "2026-07-10T16:40:42+00:00"
+        },
+        {
+            "type": "expense",
+            "title": "Chuyển tiền sang MB Bank",
+            "amount": 1000,
+            "category": "other",
+            "date": "2026-07-10",
+            "notes": "Chuyển khoản nội bộ",
+            "payment_source": "cash",
+            "id": "tx_6a5120d14505d",
+            "created_at": "2026-07-10T16:41:53+00:00"
+        },
+        {
+            "type": "income",
+            "title": "Nhận tiền từ Tiền mặt",
+            "amount": 1000,
+            "category": "bonus",
+            "date": "2026-07-10",
+            "notes": "Chuyển khoản nội bộ",
+            "payment_source": "acc_6a511eb84f4a7",
+            "id": "tx_6a5120d1473f8",
+            "created_at": "2026-07-10T16:41:53+00:00"
+        }
+    ]
 }

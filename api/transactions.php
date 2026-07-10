@@ -58,6 +58,7 @@ if ($method === 'GET') {
     $category = isset($input['category']) ? $input['category'] : 'other';
     $date = isset($input['date']) ? $input['date'] : date('Y-m-d');
     $notes = isset($input['notes']) ? $input['notes'] : '';
+    $payment_source = isset($input['payment_source']) ? $input['payment_source'] : 'cash';
     $id = isset($input['id']) ? $input['id'] : null;
     
     // Xác định tháng đích từ ngày giao dịch
@@ -82,7 +83,8 @@ if ($method === 'GET') {
         'amount' => $amount,
         'category' => $category,
         'date' => $date,
-        'notes' => $notes
+        'notes' => $notes,
+        'payment_source' => $payment_source
     ];
     
     if ($id) {

@@ -914,3 +914,8 @@ body.dark-theme .calendar-day.in-range {
     background-color: #ffffff !important;
     opacity: 0.8;
 }
+
+/* Ẩn mũi tên xoay mặc định của Bootstrap Accordion trên Sổ tiết kiệm */
+#savingsAccordion .accordion-button::after {
+    display: none !important;
+}

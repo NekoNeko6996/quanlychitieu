@@ -2676,6 +2676,7 @@ function renderAssets() {
                 let remainingText = '';
                 let isAddAllowed = true;
                 let progressHtml = '';
+                let expectedInterestHtml = '';
 
                 if (sav.status === 'active') {
                     const today = new Date();
@@ -2709,7 +2710,7 @@ function renderAssets() {
                     const elapsedDays = Math.max(0, Math.min(totalDays, Math.ceil((nowMs - startMs) / (1000 * 60 * 60 * 24))));
 
                     progressHtml = `
-                        <div class="mb-3">
+                        <div class="m-3 mt-0">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <span class="text-secondary small">Tiến độ gửi:</span>
                                 <span class="fw-semibold text-dark small">${percent}% (${elapsedDays}/${totalDays} ngày)</span>
@@ -2717,6 +2718,24 @@ function renderAssets() {
                             <div class="progress rounded-pill bg-secondary bg-opacity-10" style="height: 6px;">
                                 <div class="progress-bar rounded-pill bg-warning" role="progressbar" style="width: ${percent}%" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"></div>
                             </div>
+                        </div>
+                    `;
+
+                    // Tính toán lãi dự kiến đến khi đáo hạn
+                    let totalExpectedInterest = 0;
+                    sav.deposits.forEach(dep => {
+                        const depTime = new Date(dep.date).getTime();
+                        const daysAtMaturity = Math.max(0, Math.ceil((endMs - depTime) / (1000 * 60 * 60 * 24)));
+                        const interest = dep.amount * (sav.interest_rate / 100) * daysAtMaturity / 365;
+                        totalExpectedInterest += interest;
+                    });
+                    
+                    expectedInterestHtml = `
+                        <div class="row mb-3 small border-top pt-2">
+                            <div class="col-6 text-success fw-semibold">Lãi dự kiến đáo hạn:</div>
+                            <div class="col-6 text-end fw-bold text-success">${formatCurrency(totalExpectedInterest)}</div>
+                            <div class="col-6 text-secondary">Thực nhận dự kiến:</div>
+                            <div class="col-6 text-end fw-bold text-primary">${formatCurrency(bookPrincipal + totalExpectedInterest)}</div>
                         </div>
                     `;
                 } else {
@@ -2750,19 +2769,19 @@ function renderAssets() {
                 html += `
                     <div class="accordion-item border rounded-3 mb-2 overflow-hidden bg-light bg-opacity-50">
                         <h2 class="accordion-header" id="headingSavings${index}">
-                            <button class="accordion-button collapsed py-3 px-3 shadow-none bg-transparent" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSavings${index}" aria-expanded="false" aria-controls="collapseSavings${index}">
-                                <div class="d-flex flex-wrap justify-content-between align-items-center w-100 pe-3 gap-2">
+                            <button class="accordion-button collapsed shadow-none bg-transparent" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSavings${index}" aria-expanded="false" aria-controls="collapseSavings${index}">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center w-100 gap-2">
                                     <div class="text-start">
                                         <div class="fw-bold text-gray-900 mb-0.5">${sav.name}</div>
                                         <span class="text-muted small">${sav.bank_name} - Kỳ hạn ${sav.term_months}T (Lãi suất ${sav.interest_rate}%/năm)</span>
                                     </div>
                                     <div class="text-end">
                                         <div class="fw-bold text-primary">${formatCurrency(bookPrincipal)}</div>
-                                        <div class="small">${remainingText}</div>
                                     </div>
                                 </div>
                             </button>
                         </h2>
+						${progressHtml}
                         <div id="collapseSavings${index}" class="accordion-collapse collapse" aria-labelledby="headingSavings${index}" data-bs-parent="#savingsAccordion">
                             <div class="accordion-body bg-white border-top p-3">
                                 <div class="row mb-3 small">
@@ -2772,7 +2791,7 @@ function renderAssets() {
                                     <div class="col-6 text-end fw-semibold text-dark">${formatDate(sav.maturity_date)}</div>
                                 </div>
 
-                                ${progressHtml}
+                                ${expectedInterestHtml}
 
                                 <div class="mb-3">
                                     <div class="fw-bold text-secondary mb-1 small">Lịch sử gửi tiền:</div>

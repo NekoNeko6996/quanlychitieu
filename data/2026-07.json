@@ -1,38 +1,181 @@
 {
-    "budget": 10000000,
+    "budget": 3000000,
     "transactions": [
         {
+            "type": "expense",
+            "title": "muối, đường",
+            "amount": 14000,
+            "category": "cat_1783519882484",
+            "date": "2026-07-10",
+            "notes": "",
+            "id": "tx_1.78364705484E+12",
+            "created_at": "2026-07-09T21:30:54-04:00",
+            "payment_source": "cash"
+        },
+        {
             "type": "income",
-            "title": "Lương",
+            "title": "Lương quán",
             "amount": 3200000,
             "category": "salary",
             "date": "2026-07-10",
             "notes": "",
-            "payment_source": "cash",
-            "id": "tx_6a51208a85421",
-            "created_at": "2026-07-10T16:40:42+00:00"
+            "id": "tx_1.783677667E+12",
+            "created_at": "2026-07-10T06:01:06-04:00",
+            "payment_source": "cash"
         },
         {
             "type": "expense",
-            "title": "Chuyển tiền sang MB Bank",
-            "amount": 1000,
+            "title": "Tiền ngu",
+            "amount": 1550000,
             "category": "other",
             "date": "2026-07-10",
-            "notes": "Chuyển khoản nội bộ",
-            "payment_source": "cash",
-            "id": "tx_6a5120d14505d",
-            "created_at": "2026-07-10T16:41:53+00:00"
+            "notes": "",
+            "id": "tx_1.7836848969E+12",
+            "created_at": "2026-07-10T08:01:36-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "expense",
+            "title": "Cho em gái",
+            "amount": 100000,
+            "category": "other",
+            "date": "2026-07-10",
+            "notes": "",
+            "id": "tx_1.78369955324E+12",
+            "created_at": "2026-07-10T12:05:53-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "expense",
+            "title": "Bông gòn, băng cá nhân",
+            "amount": 15000,
+            "category": "shopping",
+            "date": "2026-07-10",
+            "notes": "",
+            "id": "tx_1.78369968952E+12",
+            "created_at": "2026-07-10T12:08:09-04:00",
+            "payment_source": "cash"
         },
         {
             "type": "income",
-            "title": "Nhận tiền từ Tiền mặt",
-            "amount": 1000,
+            "title": "Thưởng",
+            "amount": 3000,
             "category": "bonus",
             "date": "2026-07-10",
-            "notes": "Chuyển khoản nội bộ",
-            "payment_source": "acc_6a511eb84f4a7",
-            "id": "tx_6a5120d1473f8",
-            "created_at": "2026-07-10T16:41:53+00:00"
+            "notes": "",
+            "id": "tx_1.78369973736E+12",
+            "created_at": "2026-07-10T12:08:57-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "income",
+            "title": "Công dev(anhgamc) đợt 1",
+            "amount": 2500000,
+            "category": "salary",
+            "date": "2026-07-10",
+            "notes": "",
+            "payment_source": "acc_6a512af14fee3",
+            "id": "tx_6a512b19cae0f",
+            "created_at": "2026-07-10T17:25:45+00:00"
+        },
+        {
+            "type": "expense",
+            "title": "Cà phê",
+            "amount": 8000,
+            "category": "eating",
+            "date": "2026-07-09",
+            "notes": "",
+            "id": "tx_1.78359649996E+12",
+            "created_at": "2026-07-09T07:28:19-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "income",
+            "title": "Thưởng",
+            "amount": 7000,
+            "category": "bonus",
+            "date": "2026-07-09",
+            "notes": "",
+            "id": "tx_1.78359653397E+12",
+            "created_at": "2026-07-09T07:28:53-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "expense",
+            "title": "Thanh toán shoppe paylater",
+            "amount": 92500,
+            "category": "shopping",
+            "date": "2026-07-08",
+            "notes": "",
+            "id": "tx_1.78349951787E+12",
+            "created_at": "2026-07-08T04:31:57-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "expense",
+            "title": "Cho em gái",
+            "amount": 200000,
+            "category": "other",
+            "date": "2026-07-08",
+            "notes": "",
+            "id": "tx_1.78349990929E+12",
+            "created_at": "2026-07-08T04:38:29-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "income",
+            "title": "Số tiền thực tế lúc khởi tạo",
+            "amount": 80000,
+            "category": "cat_1783500589227",
+            "date": "2026-07-08",
+            "notes": "Nhằm đưa số tiền thực tế hiện có vào hệ thống.",
+            "id": "tx_1.78350064158E+12",
+            "created_at": "2026-07-08T04:50:41-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "income",
+            "title": "Tiền cân bằng thu chi lúc khởi tạo",
+            "amount": 2012500,
+            "category": "cat_1783500589227",
+            "date": "2026-07-08",
+            "notes": "Số tiền được thêm vào để cân bằng và điều chỉnh số dư thực tế",
+            "id": "tx_1.78350125701E+12",
+            "created_at": "2026-07-08T05:00:57-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "income",
+            "title": "Tiền cân bằng thu chi lúc khởi tạo",
+            "amount": 160000,
+            "category": "cat_1783500589227",
+            "date": "2026-07-08",
+            "notes": "",
+            "id": "tx_1.78350129206E+12",
+            "created_at": "2026-07-08T05:01:32-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "expense",
+            "title": "Xà bông giặc đồ, nước rửa chén",
+            "amount": 44000,
+            "category": "cat_1783519882484",
+            "date": "2026-07-08",
+            "notes": "",
+            "id": "tx_1.78351991414E+12",
+            "created_at": "2026-07-08T10:11:54-04:00",
+            "payment_source": "cash"
+        },
+        {
+            "type": "expense",
+            "title": "Tiền Trọ",
+            "amount": 1880000,
+            "category": "rent",
+            "date": "2026-07-06",
+            "notes": "",
+            "id": "tx_1.78349979376E+12",
+            "created_at": "2026-07-08T04:36:33-04:00",
+            "payment_source": "cash"
         }
     ]
 }

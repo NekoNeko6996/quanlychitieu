@@ -1,7 +1,7 @@
 {
     "currency": "VND",
-    "default_budget": 10000000,
-    "password_hash": "$2y$10$DXqFwEZ8uzPqZZbSk9m.6.eD8Do0euF4w8IhQDTrGvY6ub\/2o8OOi",
+    "default_budget": 3000000,
+    "password_hash": "$2y$10$50QbalzdRjzRyEVQgtW1Uu6xC8WL0hesAcyWIG.hKW486rpNOJpd2",
     "categories": [
         {
             "id": "eating",
@@ -72,34 +72,30 @@
             "icon": "bi-three-dots",
             "color": "#868e96",
             "type": "expense"
+        },
+        {
+            "id": "cat_1783500589227",
+            "name": "Tiền điều chỉnh hệ thống",
+            "icon": "bi-cash-coin",
+            "color": "#749e00",
+            "type": "income"
+        },
+        {
+            "id": "cat_1783519882484",
+            "name": "Sinh hoạt phí",
+            "icon": "bi-cart",
+            "color": "#5c7cfa",
+            "type": "expense"
         }
     ],
-    "cash_balance": 3209000,
+    "cash_balance": 1559000,
     "accounts": [
         {
-            "id": "acc_6a511eb84f4a7",
+            "id": "acc_6a512af14fee3",
             "name": "MB Bank",
             "account_number": "0563938131",
-            "balance": 1491000,
-            "qr_code_path": "uploads\/qrcodes\/acc_acc_6a511eb84f4a7_1783702686.png"
+            "balance": 6194911
         }
     ],
-    "savings": [
-        {
-            "id": "sav_6a511ee6f178e",
-            "name": "Tiền tiết kiệm",
-            "bank_name": "MB Bank",
-            "term_months": 3,
-            "interest_rate": 4.5,
-            "start_date": "2026-07-10",
-            "maturity_date": "2026-10-10",
-            "deposits": [
-                {
-                    "amount": 1000000,
-                    "date": "2026-07-10"
-                }
-            ],
-            "status": "active"
-        }
-    ]
+    "savings": []
 }

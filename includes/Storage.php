@@ -435,7 +435,8 @@ class Storage {
             'category' => 'other',
             'date' => $date,
             'notes' => $notes ?: 'Chuyển khoản nội bộ',
-            'payment_source' => $sourcePaySource
+            'payment_source' => $sourcePaySource,
+            'is_internal' => true
         ];
         $this->addTransactionOnly($month, $txOut);
 
@@ -447,7 +448,8 @@ class Storage {
             'category' => 'bonus', // danh mục thu nhập phụ
             'date' => $date,
             'notes' => $notes ?: 'Chuyển khoản nội bộ',
-            'payment_source' => $targetPaySource
+            'payment_source' => $targetPaySource,
+            'is_internal' => true
         ];
         $this->addTransactionOnly($month, $txIn);
 
@@ -513,7 +515,8 @@ class Storage {
             'category' => 'other',
             'date' => $startDate,
             'notes' => 'Trích tiền gửi tiết kiệm',
-            'payment_source' => $sourceAccountId
+            'payment_source' => $sourceAccountId,
+            'is_internal' => true
         ];
         $this->addTransactionOnly($month, $tx);
 
@@ -588,7 +591,8 @@ class Storage {
             'category' => 'other',
             'date' => $date,
             'notes' => 'Gửi tích lũy thêm vào sổ',
-            'payment_source' => $sourceAccountId
+            'payment_source' => $sourceAccountId,
+            'is_internal' => true
         ];
         $this->addTransactionOnly($month, $tx);
 
@@ -668,26 +672,35 @@ class Storage {
         
         $this->saveSettings($settings);
         
-        // Log giao dịch thu nhập từ tất toán
-        $month = substr($date, 0, 7);
-        $note = 'Tất toán (Gốc: ' . number_format($totalPrincipal) . ' ₫, Lãi: ' . number_format($totalInterest) . ' ₫';
-        if ($isPremature) {
-            $note .= ' - rút trước hạn lãi suất ' . $nonTermRate . '%/năm';
-        } else {
-            $note .= ' - đúng hạn lãi suất ' . $sav['interest_rate'] . '%/năm';
+        // Log 1: Giao dịch rút gốc tiết kiệm về tài khoản (Internal transfer)
+        if ($totalPrincipal > 0) {
+            $txPrincipal = [
+                'type' => 'income',
+                'title' => 'Rút gốc tất toán: ' . $sav['name'],
+                'amount' => $totalPrincipal,
+                'category' => 'other',
+                'date' => $date,
+                'notes' => 'Rút gốc tiền gửi tiết kiệm về tài khoản',
+                'payment_source' => $targetAccountId,
+                'is_internal' => true
+            ];
+            $this->addTransactionOnly($month, $txPrincipal);
         }
-        $note .= ')';
-        
-        $tx = [
-            'type' => 'income',
-            'title' => 'Tất toán sổ tiết kiệm: ' . $sav['name'],
-            'amount' => $totalPayout,
-            'category' => 'salary', // Gán vào mục thu nhập chính
-            'date' => $date,
-            'notes' => $note,
-            'payment_source' => $targetAccountId
-        ];
-        $this->addTransactionOnly($month, $tx);
+
+        // Log 2: Giao dịch tiền lãi nhận được (Real Income)
+        if ($totalInterest > 0) {
+            $txInterest = [
+                'type' => 'income',
+                'title' => 'Lãi tất toán tiết kiệm: ' . $sav['name'],
+                'amount' => $totalInterest,
+                'category' => 'bonus',
+                'date' => $date,
+                'notes' => $note,
+                'payment_source' => $targetAccountId,
+                'is_internal' => false
+            ];
+            $this->addTransactionOnly($month, $txInterest);
+        }
         
         return [
             'status' => 'success',
@@ -711,7 +724,7 @@ class Storage {
     }
 
     /**
-     * Lọc và tổng hợp dữ liệu của toàn bộ 12 tháng trong một năm
+     * Lọc và tổng hợp dữ liệu của toàn bộ 12 tháng trong một năm (Chỉ tính Thu/Chi thật)
      */
     public function getYearlyData($year) {
         if (!preg_match('/^\d{4}$/', $year)) {
@@ -735,12 +748,9 @@ class Storage {
                 $transactions = isset($data['transactions']) ? $data['transactions'] : [];
                 
                 foreach ($transactions as $tx) {
-                    $amt = floatval($tx['amount']);
-                    if ($tx['type'] === 'income') {
-                        $monthIncome += $amt;
-                    } else {
-                        $monthExpense += $amt;
-                    }
+                    $real = getRealTxAmounts($tx);
+                    $monthIncome += $real['realIncome'];
+                    $monthExpense += $real['realExpense'];
                 }
             }
             

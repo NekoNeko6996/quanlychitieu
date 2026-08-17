@@ -33,6 +33,71 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
+ * Phân tích và trả về số tiền thu nhập thật / chi tiêu thật của một giao dịch (JS)
+ * Bỏ qua các giao dịch luân chuyển tiền nội bộ, nộp/rút tiết kiệm, điều chỉnh số dư
+ */
+function getRealTxAmounts(tx) {
+    if (!tx) return { realIncome: 0, realExpense: 0, isInternal: false };
+
+    if (tx.is_internal === true || tx.is_transfer === true || tx.is_system === true) {
+        return { realIncome: 0, realExpense: 0, isInternal: true };
+    }
+
+    const cat = tx.category || '';
+    if (cat === 'cat_1783500589227' || cat === 'transfer' || cat === 'internal') {
+        return { realIncome: 0, realExpense: 0, isInternal: true };
+    }
+
+    const title = (tx.title || '').toLowerCase();
+    const notes = (tx.notes || '').toLowerCase();
+
+    // Xử lý giao dịch tất toán sổ tiết kiệm cũ
+    if (title.includes('tất toán sổ tiết kiệm')) {
+        let interest = 0;
+        const match = notes.match(/lãi:\s*([\d\.,]+)/i);
+        if (match) {
+            const raw = match[1].replace(/[\.,]/g, '');
+            interest = parseFloat(raw) || 0;
+        }
+        return { realIncome: interest, realExpense: 0, isInternal: true };
+    }
+
+    const internalTitleKeywords = [
+        'chuyển tiền sang',
+        'nhận tiền từ',
+        'mở sổ tiết kiệm',
+        'nộp thêm tiền vào sổ',
+        'tiền cân bằng thu chi',
+        'số tiền thực tế lúc khởi tạo',
+        'rút gốc tất toán'
+    ];
+    for (const kw of internalTitleKeywords) {
+        if (title.includes(kw)) {
+            return { realIncome: 0, realExpense: 0, isInternal: true };
+        }
+    }
+
+    const internalNoteKeywords = [
+        'chuyển khoản nội bộ',
+        'trích tiền gửi tiết kiệm',
+        'gửi tích lũy thêm vào sổ',
+        'số tiền được thêm vào để cân bằng'
+    ];
+    for (const kw of internalNoteKeywords) {
+        if (notes.includes(kw)) {
+            return { realIncome: 0, realExpense: 0, isInternal: true };
+        }
+    }
+
+    const amt = parseFloat(tx.amount) || 0;
+    if (tx.type === 'income') {
+        return { realIncome: amt, realExpense: 0, isInternal: false };
+    } else {
+        return { realIncome: 0, realExpense: amt, isInternal: false };
+    }
+}
+
+/**
  * Khởi tạo ứng dụng
  */
 function initApp() {
@@ -1462,12 +1527,13 @@ function renderDashboard() {
 
     // Tính toán số liệu tổng quan
     state.transactions.forEach(tx => {
-        const amt = parseFloat(tx.amount);
-        if (tx.type === 'income') {
-            totalIncome += amt;
+        const { realIncome, realExpense } = getRealTxAmounts(tx);
+        if (realIncome > 0) {
+            totalIncome += realIncome;
             countIncome++;
-        } else {
-            totalExpense += amt;
+        }
+        if (realExpense > 0) {
+            totalExpense += realExpense;
             countExpense++;
         }
     });
@@ -1572,8 +1638,10 @@ function renderRecentTransactionsList() {
         const cat = state.settings.categories.find(c => c.id === tx.category) || {
             name: 'Khác', icon: 'bi-three-dots', color: '#868e96'
         };
+        const isInternal = getRealTxAmounts(tx).isInternal;
         const sign = tx.type === 'income' ? '+' : '-';
-        const colorClass = tx.type === 'income' ? 'text-success' : 'text-danger';
+        const colorClass = isInternal ? 'text-secondary' : (tx.type === 'income' ? 'text-success' : 'text-danger');
+        const badgeHtml = isInternal ? '<span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-10 me-1">Chuyển nội bộ</span>' : '';
 
         html += `
             <div class="transaction-item">
@@ -1583,7 +1651,7 @@ function renderRecentTransactionsList() {
                     </div>
                     <div class="tx-details">
                         <div class="tx-title text-gray-900">${tx.title}</div>
-                        <div class="tx-notes small text-muted">${cat.name} • ${formatDisplayDate(tx.date)}</div>
+                        <div class="tx-notes small text-muted">${badgeHtml}${cat.name} • ${formatDisplayDate(tx.date)}</div>
                     </div>
                 </div>
                 <div class="tx-amount-actions">
@@ -1604,8 +1672,8 @@ function renderMiniChart() {
     const legendContainer = document.getElementById('miniChartLegend');
     if (!canvas || !legendContainer) return;
 
-    // Phân tích cơ cấu chi tiêu
-    const expenseTx = state.transactions.filter(tx => tx.type === 'expense');
+    // Phân tích cơ cấu chi tiêu thật
+    const expenseTx = state.transactions.filter(tx => tx.type === 'expense' && !getRealTxAmounts(tx).isInternal);
     
     // Gom nhóm chi tiêu theo danh mục
     const categoryTotals = {};
@@ -1754,8 +1822,9 @@ function renderTransactions() {
         let sumExpense = 0;
         let sumIncome = 0;
         filteredList.forEach(tx => {
-            if (tx.type === 'expense') sumExpense += parseFloat(tx.amount);
-            else sumIncome += parseFloat(tx.amount);
+            const { realIncome, realExpense } = getRealTxAmounts(tx);
+            sumExpense += realExpense;
+            sumIncome += realIncome;
         });
         resultsSumEl.textContent = `Chi: ${formatCurrency(sumExpense)} | Thu: ${formatCurrency(sumIncome)}`;
     }
@@ -1773,12 +1842,9 @@ function renderTransactions() {
         }
         groups[tx.date].transactions.push(tx);
         
-        const amt = parseFloat(tx.amount);
-        if (tx.type === 'income') {
-            groups[tx.date].dayIncome += amt;
-        } else {
-            groups[tx.date].dayExpense += amt;
-        }
+        const { realIncome, realExpense } = getRealTxAmounts(tx);
+        groups[tx.date].dayIncome += realIncome;
+        groups[tx.date].dayExpense += realExpense;
     });
 
     // Sắp xếp ngày giảm dần
@@ -1824,8 +1890,10 @@ function renderTransactions() {
             const cat = state.settings.categories.find(c => c.id === tx.category) || {
                 name: 'Khác', icon: 'bi-three-dots', color: '#868e96'
             };
+            const isInternal = getRealTxAmounts(tx).isInternal;
             const sign = tx.type === 'income' ? '+' : '-';
-            const colorClass = tx.type === 'income' ? 'text-success' : 'text-danger';
+            const colorClass = isInternal ? 'text-secondary' : (tx.type === 'income' ? 'text-success' : 'text-danger');
+            const badgeHtml = isInternal ? '<span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-10 me-1">Chuyển nội bộ</span>' : '';
 
             // Tìm tên nguồn thanh toán
             let sourceName = 'Tiền mặt';
@@ -1843,6 +1911,7 @@ function renderTransactions() {
                         <div class="tx-details">
                             <div class="tx-title text-gray-900">${tx.title}</div>
                             <div class="tx-notes small text-muted">
+                                ${badgeHtml}
                                 <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-10 me-1">${sourceName}</span>
                                 ${cat.name} ${tx.notes ? `• ${tx.notes}` : ''}
                             </div>
@@ -1948,18 +2017,19 @@ function renderAnalytics() {
     let maxSpendingDate = 'Chưa có chi tiêu';
 
     state.transactions.forEach(tx => {
-        const amt = parseFloat(tx.amount);
-        if (tx.type === 'expense') {
-            totalExpense += amt;
+        const { realIncome, realExpense } = getRealTxAmounts(tx);
+        if (realExpense > 0) {
+            totalExpense += realExpense;
             spentDays.add(tx.date);
-            dailySpending[tx.date] = (dailySpending[tx.date] || 0) + amt;
+            dailySpending[tx.date] = (dailySpending[tx.date] || 0) + realExpense;
             
             if (dailySpending[tx.date] > maxSpending) {
                 maxSpending = dailySpending[tx.date];
                 maxSpendingDate = formatDisplayDate(tx.date);
             }
-        } else {
-            totalIncome += amt;
+        }
+        if (realIncome > 0) {
+            totalIncome += realIncome;
         }
     });
 
@@ -2006,7 +2076,7 @@ function renderCategoryTable(totalExpense) {
 
     // Gom dữ liệu
     const categoryStats = {};
-    state.transactions.filter(tx => tx.type === 'expense').forEach(tx => {
+    state.transactions.filter(tx => tx.type === 'expense' && !getRealTxAmounts(tx).isInternal).forEach(tx => {
         if (!categoryStats[tx.category]) {
             categoryStats[tx.category] = { amount: 0, count: 0 };
         }
@@ -2071,7 +2141,7 @@ function renderDetailedCharts() {
     const legendContainer = document.getElementById('categoryLegend');
 
     if (categoryCanvas && legendContainer) {
-        const expenseTx = state.transactions.filter(tx => tx.type === 'expense');
+        const expenseTx = state.transactions.filter(tx => tx.type === 'expense' && !getRealTxAmounts(tx).isInternal);
         const totals = {};
         expenseTx.forEach(tx => {
             totals[tx.category] = (totals[tx.category] || 0) + parseFloat(tx.amount);
@@ -2163,19 +2233,15 @@ function renderDetailedCharts() {
             daysLabels.push(`${i}`);
         }
 
-        // Lấp đầy dữ liệu thực tế
+        // Lấp đầy dữ liệu thực tế (chỉ Thu/Chi thật)
         state.transactions.forEach(tx => {
             const dateObj = new Date(tx.date);
             const d = dateObj.getDate();
-            // Đảm bảo giao dịch thuộc đúng tháng/năm đang xem
             if (d >= 1 && d <= lastDay) {
                 const index = d - 1;
-                const amt = parseFloat(tx.amount);
-                if (tx.type === 'income') {
-                    dailyIncomes[index] += amt;
-                } else {
-                    dailyExpenses[index] += amt;
-                }
+                const { realIncome, realExpense } = getRealTxAmounts(tx);
+                dailyIncomes[index] += realIncome;
+                dailyExpenses[index] += realExpense;
             }
         });
 

@@ -1,4 +1,4 @@
-<div id="tab-assets" class="tab-content-item">
+<div id="tab-assets" class="tab-content-item d-none">
     <!-- Header của quản lý tài sản -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>

@@ -66,3 +66,68 @@ function checkAuth($isApi = false) {
         }
     }
 }
+
+/**
+ * Phân tích và trả về số tiền thu nhập thật / chi tiêu thật của một giao dịch (PHP)
+ * Bỏ qua các giao dịch luân chuyển tiền nội bộ, nộp/rút tiết kiệm, điều chỉnh số dư
+ */
+function getRealTxAmounts($tx) {
+    if (!$tx) return ['realIncome' => 0.0, 'realExpense' => 0.0, 'isInternal' => false];
+
+    if (!empty($tx['is_internal']) || !empty($tx['is_transfer']) || !empty($tx['is_system'])) {
+        return ['realIncome' => 0.0, 'realExpense' => 0.0, 'isInternal' => true];
+    }
+
+    $cat = isset($tx['category']) ? $tx['category'] : '';
+    if ($cat === 'cat_1783500589227' || $cat === 'transfer' || $cat === 'internal') {
+        return ['realIncome' => 0.0, 'realExpense' => 0.0, 'isInternal' => true];
+    }
+
+    $title = isset($tx['title']) ? mb_strtolower($tx['title'], 'UTF-8') : '';
+    $notes = isset($tx['notes']) ? mb_strtolower($tx['notes'], 'UTF-8') : '';
+
+    // Xử lý giao dịch tất toán sổ tiết kiệm cũ
+    if (mb_strpos($title, 'tất toán sổ tiết kiệm', 0, 'UTF-8') !== false) {
+        $interest = 0.0;
+        if (preg_match('/lãi:\s*([\d\.,]+)/i', $notes, $matches)) {
+            $raw = str_replace(['.', ','], '', $matches[1]);
+            $interest = floatval($raw);
+        }
+        return ['realIncome' => $interest, 'realExpense' => 0.0, 'isInternal' => true];
+    }
+
+    $internalTitleKeywords = [
+        'chuyển tiền sang',
+        'nhận tiền từ',
+        'mở sổ tiết kiệm',
+        'nộp thêm tiền vào sổ',
+        'tiền cân bằng thu chi',
+        'số tiền thực tế lúc khởi tạo',
+        'rút gốc tất toán'
+    ];
+    foreach ($internalTitleKeywords as $kw) {
+        if (mb_strpos($title, $kw, 0, 'UTF-8') !== false) {
+            return ['realIncome' => 0.0, 'realExpense' => 0.0, 'isInternal' => true];
+        }
+    }
+
+    $internalNoteKeywords = [
+        'chuyển khoản nội bộ',
+        'trích tiền gửi tiết kiệm',
+        'gửi tích lũy thêm vào sổ',
+        'số tiền được thêm vào để cân bằng'
+    ];
+    foreach ($internalNoteKeywords as $kw) {
+        if (mb_strpos($notes, $kw, 0, 'UTF-8') !== false) {
+            return ['realIncome' => 0.0, 'realExpense' => 0.0, 'isInternal' => true];
+        }
+    }
+
+    $amt = floatval(isset($tx['amount']) ? $tx['amount'] : 0);
+    if (isset($tx['type']) && $tx['type'] === 'income') {
+        return ['realIncome' => $amt, 'realExpense' => 0.0, 'isInternal' => false];
+    } else {
+        return ['realIncome' => 0.0, 'realExpense' => $amt, 'isInternal' => false];
+    }
+}
+
